@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub & Social Compiler</title>
+    <meta name="description" content="Browse, filter, search Google Cloud BigQuery release notes and instantly compile, draft, and publish updates to X (Twitter).">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Link CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-logo-section">
+                <div class="logo-icon-wrapper">
+                    <!-- BigQuery/Data wave logo icon -->
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="header-title-wrapper">
+                    <h1>BigQuery Release Notes Hub</h1>
+                    <p class="subtitle">Stay updated with Google Cloud BigQuery releases and share them instantly</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <span id="last-updated-time" class="status-indicator">Initializing...</span>
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <svg id="refresh-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span class="btn-text">Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-main-layout">
+            <!-- COLUMN 1: FILTERS & CONTROLS -->
+            <aside class="sidebar-left" aria-label="Filters and Search">
+                <div class="card search-card">
+                    <h2 class="card-title">Search Updates</h2>
+                    <div class="search-input-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Search keywords, features..." aria-label="Search release notes">
+                    </div>
+                </div>
+
+                <div class="card category-filter-card">
+                    <h2 class="card-title">Categories</h2>
+                    <div id="category-pills" class="category-pills-list">
+                        <!-- Category pills dynamically rendered -->
+                        <div class="skeleton-pill"></div>
+                        <div class="skeleton-pill"></div>
+                        <div class="skeleton-pill"></div>
+                    </div>
+                </div>
+
+                <div class="card stats-card">
+                    <h2 class="card-title">Feed Summary</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Updates</span>
+                            <span id="stat-total" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Latest Release</span>
+                            <span id="stat-latest-date" class="stat-value">-</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- COLUMN 2: RELEASE NOTES TIMELINE -->
+            <section class="main-content-feed" aria-label="Release Notes Feed">
+                <div class="feed-header-bar">
+                    <div class="feed-info">
+                        <span id="feed-results-count" class="results-count">Loading updates...</span>
+                    </div>
+                    <div class="feed-sort">
+                        <label for="sort-select">Sort:</label>
+                        <select id="sort-select" class="custom-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="notes-timeline" class="notes-timeline-container">
+                    <!-- SKELETON LOADERS (shown during fetching) -->
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line medium"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-header">
+                            <div class="skeleton-badge"></div>
+                            <div class="skeleton-date"></div>
+                        </div>
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUMN 3: TWEET WORKSPACE -->
+            <aside class="sidebar-right" aria-label="Tweet Drafting Workspace">
+                <div class="card tweet-workspace-card">
+                    <h2 class="card-title">
+                        <svg class="x-logo-inline" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        Social Compiler
+                    </h2>
+                    
+                    <!-- Pre-selection State -->
+                    <div id="tweet-pre-select" class="tweet-empty-state">
+                        <div class="empty-state-visual">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <p class="empty-state-text">Select a release note card from the feed to compile and customize a Tweet.</p>
+                    </div>
+
+                    <!-- Active Drafting State (Hidden by default) -->
+                    <div id="tweet-compiler-interface" class="tweet-compiler-form hidden">
+                        <div class="selected-meta-info">
+                            <span id="compiler-category" class="category-badge">Feature</span>
+                            <span id="compiler-date" class="compiler-date">June 15, 2026</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tweet-textarea">Tweet Draft</label>
+                            <textarea id="tweet-textarea" rows="8" placeholder="Draft your tweet here..."></textarea>
+                            
+                            <div class="textarea-footer">
+                                <span id="char-counter" class="char-count">0 / 280</span>
+                            </div>
+                        </div>
+
+                        <!-- Hashtag Helpers -->
+                        <div class="hashtags-helper-section">
+                            <label class="form-sub-label">Quick Hashtags</label>
+                            <div class="hashtag-pills">
+                                <button type="button" class="hashtag-btn" data-tag="#BigQuery">#BigQuery</button>
+                                <button type="button" class="hashtag-btn" data-tag="#GoogleCloud">#GoogleCloud</button>
+                                <button type="button" class="hashtag-btn" data-tag="#GCP">#GCP</button>
+                                <button type="button" class="hashtag-btn" data-tag="#DataAnalytics">#DataAnalytics</button>
+                                <button type="button" class="hashtag-btn" data-tag="#GenAI">#GenAI</button>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="copy-tweet-btn" class="btn btn-secondary">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span>Copy Text</span>
+                            </button>
+                            
+                            <button id="publish-tweet-btn" class="btn btn-accent">
+                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                </svg>
+                                <span>Share on X</span>
+                            </button>
+                        </div>
+                        
+                        <div class="tweet-notice">
+                            <p>Sharing will open a new tab on X.com (Twitter) with your compiled update ready to publish.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+</body>
+</html>
